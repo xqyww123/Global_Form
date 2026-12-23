@@ -1,6 +1,6 @@
 feature: Isabelle2026/global_form
-release_tag: Isabelle2026/global_form/2
-commit: edce95aebc50ec060d0fab405f5453e407afbc0c
-base_tag: Isabelle2026/sledgehammer_fact_trigger/3
-base_commit: 7de251e8ab13dfc5a3ab516297f3f4cc462eba24
+release_tag: Isabelle2026/global_form/3
+commit: beb201d73417c6f469aae79f2c4d6626fbc2cf5f
+base_tag: Isabelle2026/default_fact_qualifiers/2
+base_commit: 3be19d58dad11b20fde6ff2582cebaeff3a5d17a
 build_string_prefix: Isabelle2026
