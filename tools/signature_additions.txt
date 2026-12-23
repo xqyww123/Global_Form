@@ -4,3 +4,4 @@ src/Pure/assumption.ML ASSUMPTION val suspend_result
 src/Pure/Isar/local_defs.ML LOCAL_DEFS val is_def_assms
 src/Pure/Isar/local_theory.ML LOCAL_THEORY val global_form_result
 src/Pure/Isar/local_theory.ML LOCAL_THEORY val global_form
+src/Pure/Isar/local_theory.ML LOCAL_THEORY val global_form_enabled

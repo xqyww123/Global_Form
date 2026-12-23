@@ -1,3 +1,9 @@
+src/HOL/Tools/BNF/bnf_gfp.ML
+src/HOL/Tools/BNF/bnf_lfp.ML
+src/HOL/Tools/BNF/bnf_lfp_compat.ML
+src/HOL/Tools/BNF/bnf_lfp_rec_sugar.ML
+src/HOL/Tools/BNF/bnf_lift.ML
 src/Pure/Isar/local_defs.ML
 src/Pure/Isar/local_theory.ML
+src/Pure/Isar/specification.ML
 src/Pure/assumption.ML
