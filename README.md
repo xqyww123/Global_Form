@@ -7,7 +7,8 @@ depend on them, such as a datatype package: every rule of a datatype defined ins
 gets a premise `L ?S` whose `?S` occurs nowhere else in the rule.
 
 This feature adds one ML operation that runs a piece of local theory construction with the
-assumptions of the context taken away, so that its results are stored as in a theory target:
+assumptions of the context taken away, so that its results are stored as in a theory target, and
+a switch that says where it does so:
 
 ```ML
 Local_Theory.global_form_result :
@@ -15,14 +16,31 @@ Local_Theory.global_form_result :
 
 Local_Theory.global_form :
   (local_theory -> local_theory) -> local_theory -> local_theory
+
+Local_Theory.global_form_enabled : bool Config.T
 ```
 
-This package changes Isabelle2026 only. It has no Isar command: it is for authors of ML tools.
+Six commands run under `global_form`: `definition`, `datatype`, `codatatype`, `primrec`,
+`datatype_compat` and `copy_bnf`. This package changes Isabelle2026 only, and adds no Isar command.
+
+## The switch
+
+`Local_Theory.global_form_enabled` is a configuration option, false by default, with no attribute:
+a user cannot set it. A target whose facts are meant to be stored in their global forms sets it in
+its own setup. Where it is false, `global_form f` is just `f`. Every target of stock Isabelle leaves
+it false, so there the six commands behave as before.
+
+Each of the six commands runs under `global_form` at its entry: `definition` in
+`Specification.definition_cmd`, the others where their commands are defined. The ML functions of
+these packages, `Specification.definition` included, are unchanged. A command runs under
+`global_form` only if it asks the user for no proof, and its proofs look up no fact in the rule sets
+of the context; the only facts it uses describe the types it handles. `typedef`, `bnf`, `lift_bnf`,
+`primcorec` and `record` do not run under it.
 
 ## What it does
 
-`Local_Theory.global_form f lthy` runs `f` on `lthy` with the assumptions removed from every level
-of the local theory, and puts them back afterwards. While `f` runs:
+Where the switch is set, `Local_Theory.global_form f lthy` runs `f` on `lthy` with the assumptions
+removed from every level of the local theory, and puts them back afterwards. While `f` runs:
 
 - Theorems that `f` notes are stored without the assumptions as premises. Fixed variables are
   generalised as usual.
@@ -34,7 +52,7 @@ of the local theory, and puts them back afterwards. While `f` runs:
 
 In a theory target there is nothing to remove, and `global_form f` behaves as `f`.
 
-For example, in the locale `L` above:
+For example, in the locale `L` above, in a block where the switch is set:
 
 ```ML
 Local_Theory.global_form
@@ -56,6 +74,13 @@ its hypothesis mentions no fixed variable, is stored with the hypothesis.
 
 A theorem with such a hypothesis that `f` only returns, through `global_form_result`, is an
 ordinary local theorem again once the assumptions are back.
+
+For the six commands this means: where the switch is set, a fact that the command takes as input
+must not depend on the assumptions either; this is not supported, and not checked. For example,
+`copy_bnf` on a type that `typedef` defined in the same block fails, since the `typedef` theorem
+carries the assumptions: the command returns, and its forked proofs report `bad hyps` when joined
+(with `parallel_proofs=0`, `generalize: variable free in assumptions` at the command). A `typedef`
+in such a block is no use anyway: its type cannot depend on the parameters of the context.
 
 A context that `f` builds from scratch, for example with `Locale.init`, still has the assumptions.
 Exporting between it and the contexts of `f` fails with `Outer context disagrees on assumption`.
